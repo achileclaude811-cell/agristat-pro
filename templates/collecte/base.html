@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}ACNAAFarmstat{% endblock %} — Collecte & Analyse d'Élevage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:        #0d1f17;
+  --bg2:       #122a1e;
+  --bg3:       #1a3a28;
+  --card:      #1e4533;
+  --border:    #2d5c44;
+  --text:      #e8f5ee;
+  --text2:     #9dc4ad;
+  --accent:    #4ade80;
+  --accent2:   #f59e0b;
+  --accent3:   #38bdf8;
+  --danger:    #f87171;
+  --sidebar-w: 240px;
+  --radius:    12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+
+/* ── Layout ── */
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:var(--sidebar-w);min-width:var(--sidebar-w);
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.main{flex:1;overflow-x:hidden;padding:28px 32px}
+
+/* ── Sidebar ── */
+.sidebar-logo{
+  padding:24px 20px 16px;
+  border-bottom:1px solid var(--border);
+}
+.logo-mark{
+  display:flex;align-items:center;gap:10px;
+  font-size:18px;font-weight:700;color:var(--accent);
+  letter-spacing:-0.3px;
+}
+.logo-icon{font-size:26px}
+.logo-sub{font-size:10px;color:var(--text2);font-weight:400;margin-top:2px;text-transform:uppercase;letter-spacing:1px}
+
+.nav-section{padding:16px 12px 8px;font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text2)}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 20px;margin:1px 0;
+  color:var(--text2);text-decoration:none;font-weight:500;
+  border-radius:8px;margin:2px 8px;
+  transition:all .15s;font-size:13px;
+}
+.nav-item:hover,.nav-item.active{background:var(--bg3);color:var(--accent)}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+
+.sidebar-footer{
+  margin-top:auto;padding:16px 20px;
+  border-top:1px solid var(--border);
+  font-size:11px;color:var(--text2);
+}
+
+/* ── Header ── */
+.page-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:28px;
+  padding-bottom:20px;
+  border-bottom:1px solid var(--border);
+}
+.page-title{font-size:22px;font-weight:700;color:var(--text)}
+.page-title span{color:var(--accent)}
+.page-sub{color:var(--text2);font-size:13px;margin-top:3px}
+
+/* ── Cards ── */
+.card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;
+}
+.card-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;
+}
+.card-title{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text2)}
+
+/* ── Stat Cards ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px 20px;
+  position:relative;overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--accent-line,var(--accent));
+}
+.stat-card.amber::before{--accent-line:var(--accent2)}
+.stat-card.blue::before{--accent-line:var(--accent3)}
+.stat-card.red::before{--accent-line:var(--danger)}
+.stat-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.stat-value{font-size:28px;font-weight:700;color:var(--text);line-height:1}
+.stat-unit{font-size:12px;color:var(--text2);margin-top:4px}
+
+/* ── Charts grid ── */
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;margin-bottom:24px}
+.chart-wrap{height:240px;position:relative}
+
+/* ── Table ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;
+   color:var(--text2);padding:10px 14px;border-bottom:1px solid var(--border);text-align:left}
+td{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px;color:var(--text)}
+tr:hover td{background:rgba(255,255,255,.02)}
+
+/* ── Badges ── */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;text-transform:capitalize}
+.badge-excellent{background:rgba(74,222,128,.15);color:#4ade80}
+.badge-bon{background:rgba(56,189,248,.15);color:#38bdf8}
+.badge-moyen{background:rgba(245,158,11,.15);color:#f59e0b}
+.badge-mauvais{background:rgba(248,113,113,.15);color:#f87171}
+
+/* ── Buttons ── */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;
+  cursor:pointer;border:none;text-decoration:none;transition:all .15s;
+  font-family:'Sora',sans-serif;
+}
+.btn-primary{background:var(--accent);color:#0d1f17}
+.btn-primary:hover{background:#22c55e}
+.btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:rgba(248,113,113,.15);color:var(--danger);border:1px solid rgba(248,113,113,.3)}
+.btn-amber{background:var(--accent2);color:#0d1f17}
+.btn-sm{padding:5px 12px;font-size:12px}
+
+/* ── Forms ── */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.6px}
+.form-input{
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--text);border-radius:8px;padding:9px 12px;
+  font-size:13px;font-family:'Sora',sans-serif;
+  transition:border-color .15s;width:100%;
+}
+.form-input:focus{outline:none;border-color:var(--accent)}
+.form-checkbox{width:16px;height:16px;accent-color:var(--accent)}
+.form-section{
+  grid-column:1/-1;padding-top:12px;
+  font-size:11px;font-weight:700;text-transform:uppercase;
+  letter-spacing:1px;color:var(--accent);
+  border-top:1px solid var(--border);
+}
+
+/* ── Alerts ── */
+.messages{list-style:none;margin-bottom:20px}
+.messages li{
+  padding:10px 16px;border-radius:8px;font-size:13px;margin-bottom:8px;
+}
+.messages .success{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:#4ade80}
+.messages .error{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);color:#f87171}
+
+/* ── Filters bar ── */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+
+/* ── Stat desc table ── */
+.stat-desc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:24px}
+.stat-desc-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.stat-desc-head{
+  background:var(--bg3);padding:10px 16px;
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--accent2)
+}
+.stat-desc-body{padding:12px 16px}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.stat-row:last-child{border-bottom:none}
+.stat-row-label{font-size:12px;color:var(--text2)}
+.stat-row-val{font-size:13px;font-weight:600;color:var(--text);font-family:'JetBrains Mono',monospace}
+
+/* ── Empty state ── */
+.empty{text-align:center;padding:60px 20px;color:var(--text2)}
+.empty-icon{font-size:48px;margin-bottom:16px}
+.empty h3{font-size:18px;color:var(--text);margin-bottom:8px}
+
+/* ── Action bar ── */
+.action-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* ── Progress bar ── */
+.progress{background:var(--bg3);border-radius:4px;height:6px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:4px;background:var(--accent);transition:width .5s}
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <span class="logo-icon">🐄</span>
+        <div>
+          <div>ACNAAFarmstat</div>
+          <div class="logo-sub">Élevage & Analyse</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-section">Navigation</div>
+    <a href="{% url 'dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <span class="nav-icon">📊</span> Tableau de bord
+    </a>
+    <a href="{% url 'liste_fiches' %}" class="nav-item {% if request.resolver_match.url_name == 'liste_fiches' %}active{% endif %}">
+      <span class="nav-icon">📋</span> Données collectées
+    </a>
+    <a href="{% url 'ajouter_fiche' %}" class="nav-item {% if request.resolver_match.url_name == 'ajouter_fiche' %}active{% endif %}">
+      <span class="nav-icon">➕</span> Nouvelle collecte
+    </a>
+
+    <div class="nav-section">Analyse</div>
+    <a href="{% url 'analyse' %}" class="nav-item {% if request.resolver_match.url_name == 'analyse' %}active{% endif %}">
+      <span class="nav-icon">🔬</span> Statistiques descriptives
+    </a>
+    <a href="{% url 'exporter_csv' %}" class="nav-item">
+      <span class="nav-icon">📥</span> Exporter CSV
+    </a>
+
+    <div class="sidebar-footer">
+      <div style="font-weight:600;color:var(--text);margin-bottom:2px">INF232 — EC2</div>
+      <div>TP : Collecte & Analyse</div>
+    </div>
+  </aside>
+
+  <!-- ── Main content ── -->
+  <main class="main">
+    {% if messages %}
+    <ul class="messages">
+      {% for msg in messages %}
+      <li class="{{ msg.tags }}">{{ msg }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

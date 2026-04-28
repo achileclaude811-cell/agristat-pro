@@ -1,0 +1,87 @@
+{% extends 'collecte/base.html' %}
+{% block title %}Détail — {{ fiche.nom_eleveur }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">{{ fiche.nom_eleveur }}</div>
+    <div class="page-sub">{{ fiche.get_espece_display }} — {{ fiche.localite }}, {{ fiche.region }}</div>
+  </div>
+  <div class="action-bar">
+    <a href="{% url 'modifier_fiche' fiche.pk %}" class="btn btn-amber">✏️ Modifier</a>
+    <a href="{% url 'supprimer_fiche' fiche.pk %}" class="btn btn-danger">🗑 Supprimer</a>
+    <a href="{% url 'liste_fiches' %}" class="btn btn-outline">← Retour</a>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px">
+
+  <!-- Identification -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">🗓️ Identification</div></div>
+    <div class="stat-desc-body">
+      <div class="stat-row"><span class="stat-row-label">Date collecte</span><span class="stat-row-val">{{ fiche.date_collecte|date:"d/m/Y" }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Éleveur</span><span class="stat-row-val">{{ fiche.nom_eleveur }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Localité</span><span class="stat-row-val">{{ fiche.localite }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Région</span><span class="stat-row-val">{{ fiche.region }}</span></div>
+    </div>
+  </div>
+
+  <!-- Espèce & Effectif -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">🐓 Espèce & Effectif</div></div>
+    <div class="stat-desc-body">
+      <div class="stat-row"><span class="stat-row-label">Espèce</span><span class="stat-row-val">{{ fiche.get_espece_display }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Système</span><span class="stat-row-val">{{ fiche.get_systeme_elevage_display }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Effectif total</span><span class="stat-row-val">{{ fiche.effectif_total }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Mâles / Femelles</span><span class="stat-row-val">{{ fiche.effectif_males }} / {{ fiche.effectif_femelles }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Superficie</span><span class="stat-row-val">{{ fiche.superficie_m2 }} m²</span></div>
+    </div>
+  </div>
+
+  <!-- Paramètres zootechniques -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">⚖️ Paramètres zootechniques</div></div>
+    <div class="stat-desc-body">
+      <div class="stat-row"><span class="stat-row-label">Âge moyen</span><span class="stat-row-val">{{ fiche.age_moyen }} mois</span></div>
+      <div class="stat-row"><span class="stat-row-label">Poids moyen</span><span class="stat-row-val">{{ fiche.poids_moyen }} kg</span></div>
+      <div class="stat-row"><span class="stat-row-label">État de santé</span><span class="stat-row-val"><span class="badge badge-{{ fiche.etat_sante }}">{{ fiche.get_etat_sante_display }}</span></span></div>
+      <div class="stat-row"><span class="stat-row-label">Taux mortalité</span><span class="stat-row-val" style="color:{% if fiche.taux_mortalite > 10 %}var(--danger){% else %}var(--accent){% endif %}">{{ fiche.taux_mortalite }}%</span></div>
+      <div class="stat-row"><span class="stat-row-label">Production / jour</span><span class="stat-row-val">{{ fiche.production_journaliere }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Alimentation</span><span class="stat-row-val">{{ fiche.alimentation }}</span></div>
+    </div>
+  </div>
+
+  <!-- Santé -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">💉 Santé & Prévention</div></div>
+    <div class="stat-desc-body">
+      <div class="stat-row"><span class="stat-row-label">Vacciné</span><span class="stat-row-val">{% if fiche.vaccination %}<span class="badge badge-excellent">Oui</span>{% else %}<span class="badge badge-mauvais">Non</span>{% endif %}</span></div>
+      {% if fiche.type_vaccin %}<div class="stat-row"><span class="stat-row-label">Type vaccin</span><span class="stat-row-val">{{ fiche.type_vaccin }}</span></div>{% endif %}
+      {% if fiche.maladies_observees %}<div class="stat-row"><span class="stat-row-label">Maladies</span><span class="stat-row-val" style="color:var(--danger)">{{ fiche.maladies_observees }}</span></div>{% endif %}
+    </div>
+  </div>
+
+  <!-- Économie -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">💰 Données économiques</div></div>
+    <div class="stat-desc-body">
+      <div class="stat-row"><span class="stat-row-label">Coût alimentation</span><span class="stat-row-val">{{ fiche.cout_alimentation_mensuel|floatformat:0 }} FCFA/mois</span></div>
+      <div class="stat-row"><span class="stat-row-label">Revenu estimé</span><span class="stat-row-val">{{ fiche.revenu_mensuel_estime|floatformat:0 }} FCFA/mois</span></div>
+      <div class="stat-row"><span class="stat-row-label">Rentabilité</span>
+        <span class="stat-row-val" style="color:{% if fiche.rentabilite > 0 %}var(--accent){% else %}var(--danger){% endif %}">
+          {{ fiche.rentabilite }}%
+        </span>
+      </div>
+    </div>
+  </div>
+
+  {% if fiche.observations %}
+  <div class="card">
+    <div class="card-header"><div class="card-title">📝 Observations</div></div>
+    <p style="color:var(--text2);font-size:13px;line-height:1.7">{{ fiche.observations }}</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

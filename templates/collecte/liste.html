@@ -1,0 +1,85 @@
+{% extends 'collecte/base.html' %}
+{% block title %}Données collectées{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Données collectées</div>
+    <div class="page-sub">{{ fiches.count }} fiche(s) trouvée(s)</div>
+  </div>
+  <div class="action-bar">
+    <a href="{% url 'ajouter_fiche' %}" class="btn btn-primary">➕ Nouvelle collecte</a>
+    <a href="{% url 'exporter_csv' %}" class="btn btn-outline">📥 Exporter CSV</a>
+  </div>
+</div>
+
+<!-- Filtres -->
+<form method="get" class="filter-bar">
+  <select name="espece" class="form-input" style="width:auto;padding:8px 12px">
+    <option value="">Toutes les espèces</option>
+    {% for code, label in especes %}
+    <option value="{{ code }}" {% if filtre_espece == code %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <select name="sante" class="form-input" style="width:auto;padding:8px 12px">
+    <option value="">Tous états</option>
+    {% for code, label in santes %}
+    <option value="{{ code }}" {% if filtre_sante == code %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <input type="text" name="region" value="{{ filtre_region }}" placeholder="Région..." class="form-input" style="width:160px">
+  <button type="submit" class="btn btn-outline">🔍 Filtrer</button>
+  <a href="{% url 'liste_fiches' %}" class="btn btn-outline">✕ Réinitialiser</a>
+</form>
+
+{% if fiches %}
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Éleveur</th>
+          <th>Région</th>
+          <th>Espèce</th>
+          <th>Effectif</th>
+          <th>Poids moy.</th>
+          <th>Santé</th>
+          <th>Mortalité</th>
+          <th>Production/j</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in fiches %}
+        <tr>
+          <td>{{ f.date_collecte|date:"d/m/Y" }}</td>
+          <td style="font-weight:600">{{ f.nom_eleveur }}</td>
+          <td style="color:var(--text2)">{{ f.localite }}</td>
+          <td>{{ f.get_espece_display }}</td>
+          <td style="font-family:'JetBrains Mono',monospace">{{ f.effectif_total }}</td>
+          <td style="font-family:'JetBrains Mono',monospace">{{ f.poids_moyen }} kg</td>
+          <td><span class="badge badge-{{ f.etat_sante }}">{{ f.get_etat_sante_display }}</span></td>
+          <td style="font-family:'JetBrains Mono',monospace;color:{% if f.taux_mortalite > 10 %}var(--danger){% else %}var(--text){% endif %}">{{ f.taux_mortalite }}%</td>
+          <td style="font-family:'JetBrains Mono',monospace">{{ f.production_journaliere }}</td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <a href="{% url 'detail_fiche' f.pk %}" class="btn btn-outline btn-sm">👁</a>
+              <a href="{% url 'modifier_fiche' f.pk %}" class="btn btn-outline btn-sm">✏️</a>
+              <a href="{% url 'supprimer_fiche' f.pk %}" class="btn btn-danger btn-sm">🗑</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty">
+  <div class="empty-icon">🔍</div>
+  <h3>Aucune fiche trouvée</h3>
+  <p>Modifiez les filtres ou ajoutez une nouvelle collecte.</p>
+</div>
+{% endif %}
+{% endblock %}

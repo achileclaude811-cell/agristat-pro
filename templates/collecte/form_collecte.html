@@ -1,0 +1,159 @@
+{% extends 'collecte/base.html' %}
+{% block title %}{{ titre }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">{{ titre }}</div>
+    <div class="page-sub">Renseignez toutes les informations sur l'exploitation</div>
+  </div>
+  <a href="{% url 'liste_fiches' %}" class="btn btn-outline">← Retour à la liste</a>
+</div>
+
+<form method="post">
+{% csrf_token %}
+<div style="display:flex;flex-direction:column;gap:24px">
+
+  <!-- Section 1 : Identification -->
+  <div class="card">
+    <div class="card-header" style="margin-bottom:20px">
+      <div class="card-title">🗓️ Identification de la collecte</div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>{{ form.date_collecte.label }}</label>
+        {{ form.date_collecte }}
+        {% if form.date_collecte.errors %}<span style="color:var(--danger);font-size:11px">{{ form.date_collecte.errors.0 }}</span>{% endif %}
+      </div>
+      <div class="form-group">
+        <label>{{ form.nom_eleveur.label }}</label>
+        {{ form.nom_eleveur }}
+      </div>
+      <div class="form-group">
+        <label>{{ form.localite.label }}</label>
+        {{ form.localite }}
+      </div>
+      <div class="form-group">
+        <label>{{ form.region.label }}</label>
+        {{ form.region }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2 : Espèce & Effectif -->
+  <div class="card">
+    <div class="card-header" style="margin-bottom:20px">
+      <div class="card-title">🐓 Espèce & Effectif</div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>{{ form.espece.label }}</label>
+        {{ form.espece }}
+      </div>
+      <div class="form-group">
+        <label>{{ form.systeme_elevage.label }}</label>
+        {{ form.systeme_elevage }}
+      </div>
+      <div class="form-group">
+        <label>{{ form.effectif_total.label }}</label>
+        {{ form.effectif_total }}
+      </div>
+      <div class="form-group">
+        <label>{{ form.effectif_males.label }}</label>
+        {{ form.effectif_males }}
+      </div>
+      <div class="form-group">
+        <label>{{ form.effectif_femelles.label }}</label>
+        {{ form.effectif_femelles }}
+      </div>
+      <div class="form-group">
+        <label>{{ form.superficie_m2.label }}</label>
+        {{ form.superficie_m2 }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3 : Paramètres zootechniques -->
+  <div class="card">
+    <div class="card-header" style="margin-bottom:20px">
+      <div class="card-title">⚖️ Paramètres zootechniques</div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>{{ form.age_moyen.label }}</label>
+        {{ form.age_moyen }}
+      </div>
+      <div class="form-group">
+        <label>{{ form.poids_moyen.label }}</label>
+        {{ form.poids_moyen }}
+      </div>
+      <div class="form-group">
+        <label>{{ form.etat_sante.label }}</label>
+        {{ form.etat_sante }}
+      </div>
+      <div class="form-group">
+        <label>{{ form.taux_mortalite.label }}</label>
+        {{ form.taux_mortalite }}
+      </div>
+      <div class="form-group">
+        <label>{{ form.production_journaliere.label }}</label>
+        {{ form.production_journaliere }}
+      </div>
+      <div class="form-group">
+        <label>{{ form.alimentation.label }}</label>
+        {{ form.alimentation }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4 : Santé & Prévention -->
+  <div class="card">
+    <div class="card-header" style="margin-bottom:20px">
+      <div class="card-title">💉 Santé & Prévention</div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group" style="flex-direction:row;align-items:center;gap:10px">
+        {{ form.vaccination }}
+        <label style="text-transform:none;font-size:13px;cursor:pointer">{{ form.vaccination.label }}</label>
+      </div>
+      <div class="form-group">
+        <label>{{ form.type_vaccin.label }}</label>
+        {{ form.type_vaccin }}
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>{{ form.maladies_observees.label }}</label>
+        {{ form.maladies_observees }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5 : Données économiques -->
+  <div class="card">
+    <div class="card-header" style="margin-bottom:20px">
+      <div class="card-title">💰 Données économiques</div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>{{ form.cout_alimentation_mensuel.label }}</label>
+        {{ form.cout_alimentation_mensuel }}
+      </div>
+      <div class="form-group">
+        <label>{{ form.revenu_mensuel_estime.label }}</label>
+        {{ form.revenu_mensuel_estime }}
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>{{ form.observations.label }}</label>
+        {{ form.observations }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <div style="display:flex;gap:12px;justify-content:flex-end">
+    <a href="{% url 'liste_fiches' %}" class="btn btn-outline">Annuler</a>
+    <button type="submit" class="btn btn-primary">💾 Enregistrer la fiche</button>
+  </div>
+
+</div>
+</form>
+{% endblock %}

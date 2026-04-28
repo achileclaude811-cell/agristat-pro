@@ -1,0 +1,173 @@
+{% extends 'collecte/base.html' %}
+{% block title %}Statistiques descriptives{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Analyse <span>Descriptive</span></div>
+    <div class="page-sub">Statistiques sur {{ total }} fiche(s) collectée(s)</div>
+  </div>
+  <a href="{% url 'exporter_csv' %}" class="btn btn-amber">📥 Exporter les données</a>
+</div>
+
+{% if total == 0 %}
+<div class="empty">
+  <div class="empty-icon">📊</div>
+  <h3>Aucune donnée à analyser</h3>
+  <p>Ajoutez des fiches de collecte pour voir les statistiques.</p>
+  <br><a href="{% url 'ajouter_fiche' %}" class="btn btn-primary" style="margin-top:16px">➕ Ajouter une fiche</a>
+</div>
+{% else %}
+
+<!-- ── Statistiques descriptives ── -->
+<div class="stat-desc-grid">
+
+  <div class="stat-desc-card">
+    <div class="stat-desc-head">📦 Effectif total (nb d'animaux)</div>
+    <div class="stat-desc-body">
+      <div class="stat-row"><span class="stat-row-label">N</span><span class="stat-row-val">{{ stat_effectif.n }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Minimum</span><span class="stat-row-val">{{ stat_effectif.min }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Maximum</span><span class="stat-row-val">{{ stat_effectif.max }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Moyenne</span><span class="stat-row-val">{{ stat_effectif.moyenne }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Médiane</span><span class="stat-row-val">{{ stat_effectif.mediane }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Écart-type</span><span class="stat-row-val">{{ stat_effectif.ecart_type }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Étendue</span><span class="stat-row-val">{{ stat_effectif.etendue }}</span></div>
+    </div>
+  </div>
+
+  <div class="stat-desc-card">
+    <div class="stat-desc-head">⚖️ Poids moyen (kg)</div>
+    <div class="stat-desc-body">
+      <div class="stat-row"><span class="stat-row-label">N</span><span class="stat-row-val">{{ stat_poids.n }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Minimum</span><span class="stat-row-val">{{ stat_poids.min }} kg</span></div>
+      <div class="stat-row"><span class="stat-row-label">Maximum</span><span class="stat-row-val">{{ stat_poids.max }} kg</span></div>
+      <div class="stat-row"><span class="stat-row-label">Moyenne</span><span class="stat-row-val">{{ stat_poids.moyenne }} kg</span></div>
+      <div class="stat-row"><span class="stat-row-label">Médiane</span><span class="stat-row-val">{{ stat_poids.mediane }} kg</span></div>
+      <div class="stat-row"><span class="stat-row-label">Écart-type</span><span class="stat-row-val">{{ stat_poids.ecart_type }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Étendue</span><span class="stat-row-val">{{ stat_poids.etendue }}</span></div>
+    </div>
+  </div>
+
+  <div class="stat-desc-card">
+    <div class="stat-desc-head">💀 Taux de mortalité (%)</div>
+    <div class="stat-desc-body">
+      <div class="stat-row"><span class="stat-row-label">N</span><span class="stat-row-val">{{ stat_mortalite.n }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Minimum</span><span class="stat-row-val">{{ stat_mortalite.min }}%</span></div>
+      <div class="stat-row"><span class="stat-row-label">Maximum</span><span class="stat-row-val">{{ stat_mortalite.max }}%</span></div>
+      <div class="stat-row"><span class="stat-row-label">Moyenne</span><span class="stat-row-val">{{ stat_mortalite.moyenne }}%</span></div>
+      <div class="stat-row"><span class="stat-row-label">Médiane</span><span class="stat-row-val">{{ stat_mortalite.mediane }}%</span></div>
+      <div class="stat-row"><span class="stat-row-label">Écart-type</span><span class="stat-row-val">{{ stat_mortalite.ecart_type }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Étendue</span><span class="stat-row-val">{{ stat_mortalite.etendue }}</span></div>
+    </div>
+  </div>
+
+  <div class="stat-desc-card">
+    <div class="stat-desc-head">🥚 Production journalière</div>
+    <div class="stat-desc-body">
+      <div class="stat-row"><span class="stat-row-label">N</span><span class="stat-row-val">{{ stat_production.n }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Minimum</span><span class="stat-row-val">{{ stat_production.min }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Maximum</span><span class="stat-row-val">{{ stat_production.max }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Moyenne</span><span class="stat-row-val">{{ stat_production.moyenne }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Médiane</span><span class="stat-row-val">{{ stat_production.mediane }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Écart-type</span><span class="stat-row-val">{{ stat_production.ecart_type }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Étendue</span><span class="stat-row-val">{{ stat_production.etendue }}</span></div>
+    </div>
+  </div>
+
+  <div class="stat-desc-card">
+    <div class="stat-desc-head">📅 Âge moyen (mois)</div>
+    <div class="stat-desc-body">
+      <div class="stat-row"><span class="stat-row-label">N</span><span class="stat-row-val">{{ stat_age.n }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Minimum</span><span class="stat-row-val">{{ stat_age.min }} mois</span></div>
+      <div class="stat-row"><span class="stat-row-label">Maximum</span><span class="stat-row-val">{{ stat_age.max }} mois</span></div>
+      <div class="stat-row"><span class="stat-row-label">Moyenne</span><span class="stat-row-val">{{ stat_age.moyenne }} mois</span></div>
+      <div class="stat-row"><span class="stat-row-label">Médiane</span><span class="stat-row-val">{{ stat_age.mediane }} mois</span></div>
+      <div class="stat-row"><span class="stat-row-label">Écart-type</span><span class="stat-row-val">{{ stat_age.ecart_type }}</span></div>
+    </div>
+  </div>
+
+  <div class="stat-desc-card">
+    <div class="stat-desc-head">💰 Revenu mensuel estimé (FCFA)</div>
+    <div class="stat-desc-body">
+      <div class="stat-row"><span class="stat-row-label">N</span><span class="stat-row-val">{{ stat_revenu.n }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Minimum</span><span class="stat-row-val">{{ stat_revenu.min }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Maximum</span><span class="stat-row-val">{{ stat_revenu.max }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Moyenne</span><span class="stat-row-val">{{ stat_revenu.moyenne }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Médiane</span><span class="stat-row-val">{{ stat_revenu.mediane }}</span></div>
+      <div class="stat-row"><span class="stat-row-label">Écart-type</span><span class="stat-row-val">{{ stat_revenu.ecart_type }}</span></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Tableau croisé ── -->
+<div class="card" style="margin-bottom:24px">
+  <div class="card-header">
+    <div class="card-title">📊 Tableau croisé : Espèce × État de santé</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Espèce</th>
+          {% for h in sante_headers %}<th>{{ h }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for espece, santes in croise.items %}
+        <tr>
+          <td style="font-weight:600">{{ espece }}</td>
+          {% for h in sante_headers %}
+          <td style="text-align:center;font-family:'JetBrains Mono',monospace">
+            {% with val=santes|dictsort:"0" %}
+              {{ santes|default:0 }}
+            {% endwith %}
+            {% for k,v in santes.items %}{% if k == h %}{{ v }}{% endif %}{% endfor %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── Scatter plot ── -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">🔵 Nuage de points : Poids moyen ↔ Production journalière</div>
+  </div>
+  <div class="chart-wrap" style="height:280px"><canvas id="chartScatter"></canvas></div>
+</div>
+
+<script>
+const scatterData = {{ scatter_data|safe }};
+new Chart(document.getElementById('chartScatter'), {
+  type: 'scatter',
+  data: {
+    datasets: [{
+      label: 'Poids vs Production',
+      data: scatterData,
+      backgroundColor: 'rgba(74,222,128,0.5)',
+      borderColor: '#4ade80',
+      pointRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#9dc4ad' } } },
+    scales: {
+      x: {
+        title: { display: true, text: 'Poids moyen (kg)', color: '#9dc4ad' },
+        ticks: { color: '#9dc4ad' }, grid: { color: 'rgba(255,255,255,.05)' }
+      },
+      y: {
+        title: { display: true, text: 'Production journalière', color: '#9dc4ad' },
+        ticks: { color: '#9dc4ad' }, grid: { color: 'rgba(255,255,255,.05)' }
+      }
+    }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}
